@@ -80,3 +80,18 @@ Content-Type: application/json
 {
   "code": "public class Demo {\n    public File load() {\n        return new File(\"config/app.yml\");\n    }\n}"
 }
+### 用例12：日志拼接变量，应命中 LOG_INJECTION
+POST http://localhost:8080/api/scan
+Content-Type: application/json
+
+{
+  "code": "public class Demo {\n    private static final Logger log = LoggerFactory.getLogger(Demo.class);\n\n    public void login(String username) {\n        log.info(\"user login: \" + username);\n    }\n}"
+}
+
+### 用例13：占位符写日志，应返回 total = 0
+POST http://localhost:8080/api/scan
+Content-Type: application/json
+
+{
+  "code": "public class Demo {\n    private static final Logger log = LoggerFactory.getLogger(Demo.class);\n\n    public void login(String username) {\n        log.info(\"user login: {}\", username);\n    }\n}"
+}
