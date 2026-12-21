@@ -43,3 +43,10 @@ Content-Type: application/json
 {
   "code": "public class Demo {\n    public void login(String username, String password) {\n        System.out.println(\"login \" + username + \" \" + password);\n    }\n}"
 }
+### 用例7：字符串比较，应命中 STRING_COMPARE 2 条
+POST http://localhost:8080/api/scan
+Content-Type: application/json
+
+{
+  "code": "public class Demo {\n    public boolean check(String role) {\n        if (role == \"admin\") {\n            return true;\n        }\n        return role.equals(\"super\");\n    }\n}"
+}
