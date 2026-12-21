@@ -50,3 +50,18 @@ Content-Type: application/json
 {
   "code": "public class Demo {\n    public boolean check(String role) {\n        if (role == \"admin\") {\n            return true;\n        }\n        return role.equals(\"super\");\n    }\n}"
 }
+### 用例8：未关闭资源，应命中 RESOURCE_LEAK
+POST http://localhost:8080/api/scan
+Content-Type: application/json
+
+{
+  "code": "public class Demo {\n    public void read() throws Exception {\n        FileInputStream in = new FileInputStream(\"data.txt\");\n        in.read();\n    }\n}"
+}
+
+### 用例9：try-with-resources 写法，应返回 total = 0
+POST http://localhost:8080/api/scan
+Content-Type: application/json
+
+{
+  "code": "public class Demo {\n    public void read() throws Exception {\n        try (FileInputStream in = new FileInputStream(\"data.txt\")) {\n            in.read();\n        }\n    }\n}"
+}
