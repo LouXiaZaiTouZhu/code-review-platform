@@ -65,3 +65,18 @@ Content-Type: application/json
 {
   "code": "public class Demo {\n    public void read() throws Exception {\n        try (FileInputStream in = new FileInputStream(\"data.txt\")) {\n            in.read();\n        }\n    }\n}"
 }
+### 用例10：动态路径，应命中 PATH_TRAVERSAL
+POST http://localhost:8080/api/scan
+Content-Type: application/json
+
+{
+  "code": "public class Demo {\n    public File load(String base, String name) {\n        return new File(base + \"/\" + name);\n    }\n}"
+}
+
+### 用例11：写死路径，应返回 total = 0
+POST http://localhost:8080/api/scan
+Content-Type: application/json
+
+{
+  "code": "public class Demo {\n    public File load() {\n        return new File(\"config/app.yml\");\n    }\n}"
+}
