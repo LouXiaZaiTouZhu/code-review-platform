@@ -1,0 +1,31 @@
+### 用例1：SQL 字符串拼接，应命中 1 条，第 3 行
+POST http://localhost:8080/api/scan
+Content-Type: application/json
+
+{
+  "code": "public class Demo {\n    public void find(String id) {\n        String sql = \"select * from user where id = \" + id;\n    }\n}"
+}
+
+### 用例2：占位符写法，应返回 total = 0
+POST http://localhost:8080/api/scan
+Content-Type: application/json
+
+{
+  "code": "public class Demo {\n    public void find(String id) {\n        String sql = \"select * from user where id = ?\";\n    }\n}"
+}
+
+### 用例3：普通字符串拼接，不是 SQL，应返回 total = 0
+POST http://localhost:8080/api/scan
+Content-Type: application/json
+
+{
+  "code": "public class Demo {\n    public String hi(String name) {\n        return \"hello \" + name;\n    }\n}"
+}
+
+### 用例4：语法错误，应返回 parsed = false
+POST http://localhost:8080/api/scan
+Content-Type: application/json
+
+{
+  "code": "public class Demo {"
+}
