@@ -95,3 +95,18 @@ Content-Type: application/json
 {
   "code": "public class Demo {\n    private static final Logger log = LoggerFactory.getLogger(Demo.class);\n\n    public void login(String username) {\n        log.info(\"user login: {}\", username);\n    }\n}"
 }
+### 用例14：写死地址，应命中 HARDCODED_HOST 2 条
+POST http://localhost:8080/api/scan
+Content-Type: application/json
+
+{
+  "code": "public class Demo {\n    private String url = \"http://localhost:8080/api\";\n\n    public void call() {\n        String db = \"192.168.1.10:3306\";\n    }\n}"
+}
+
+### 用例15：正常域名，应返回 total = 0
+POST http://localhost:8080/api/scan
+Content-Type: application/json
+
+{
+  "code": "public class Demo {\n    private String url = \"https://api.example.com\";\n}"
+}
