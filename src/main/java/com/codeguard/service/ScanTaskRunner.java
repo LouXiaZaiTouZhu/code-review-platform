@@ -2,6 +2,7 @@ package com.codeguard.service;
 
 import com.codeguard.entity.ScanIssue;
 import com.codeguard.entity.ScanTask;
+import com.codeguard.llm.LlmClient;
 import com.codeguard.mapper.ScanIssueMapper;
 import com.codeguard.mapper.ScanTaskMapper;
 import com.codeguard.rule.Issue;
@@ -22,11 +23,14 @@ public class ScanTaskRunner {
     private final CodeScanner scanner;
     private final ScanTaskMapper taskMapper;
     private final ScanIssueMapper issueMapper;
+    private final LlmClient llmClient;
 
-    public ScanTaskRunner(CodeScanner scanner, ScanTaskMapper taskMapper, ScanIssueMapper issueMapper) {
+    public ScanTaskRunner(CodeScanner scanner, ScanTaskMapper taskMapper,
+                          ScanIssueMapper issueMapper, LlmClient llmClient) {
         this.scanner = scanner;
         this.taskMapper = taskMapper;
         this.issueMapper = issueMapper;
+        this.llmClient = llmClient;
     }
 
     @Async("scanExecutor")
@@ -42,7 +46,7 @@ public class ScanTaskRunner {
             // 2. 执行规则扫描
             ScanResult result = scanner.scan(code);
 
-            // 3. 每个命中的问题存进 scan_issue
+            // 3. 每个命中的问题存进 scan_issue，顺便让大模型解释
             for (Issue issue : result.issues()) {
                 ScanIssue row = new ScanIssue();
                 row.setTaskId(taskId);
@@ -52,6 +56,13 @@ public class ScanTaskRunner {
                 row.setLine(issue.line());
                 row.setSnippet(issue.snippet());
                 row.setMessage(issue.message());
+
+                // 调大模型生成风险解释和修复建议；没配 Key 或调用失败时返回 null
+                String advice = llmClient.explainIssue(
+                        issue.ruleName(), issue.riskLevel(), issue.line(),
+                        issue.snippet(), issue.message());
+                row.setAiAdvice(advice);
+
                 row.setCreatedAt(LocalDateTime.now());
                 issueMapper.insert(row);
             }
