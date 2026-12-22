@@ -6,6 +6,8 @@ import com.codeguard.entity.ScanTask;
 import com.codeguard.mapper.ScanIssueMapper;
 import com.codeguard.mapper.ScanTaskMapper;
 import org.springframework.stereotype.Service;
+import com.codeguard.exception.NotFoundException;
+
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -47,12 +49,13 @@ public class ScanService {
     public TaskDetail getTaskDetail(Long taskId) {
         ScanTask task = taskMapper.selectById(taskId);
         if (task == null) {
-            return null;
+            throw new NotFoundException("任务 " + taskId + " 不存在");
         }
         List<ScanIssue> issues = issueMapper.selectList(
                 new QueryWrapper<ScanIssue>().eq("task_id", taskId).orderByAsc("line"));
         return new TaskDetail(task, issues);
     }
+
 
     public List<ScanTask> listTasks() {
         return taskMapper.selectList(

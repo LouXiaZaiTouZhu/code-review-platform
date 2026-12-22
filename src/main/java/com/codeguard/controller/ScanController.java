@@ -22,6 +22,9 @@ public class ScanController {
 
     @PostMapping("/scan")
     public ScanService.SubmitResult scan(@RequestBody ScanRequest request) {
+        if (request == null || request.code() == null || request.code().isBlank()) {
+            throw new IllegalArgumentException("code 不能为空");
+        }
         return scanService.submit(request.fileName(), request.code());
     }
 
