@@ -122,5 +122,5 @@ Content-Type: application/json
 ### 用例17：查询任务列表
 GET http://localhost:8080/api/tasks
 
-### 用例18：查询任务详情（把 1 换成上面返回的 taskId）
-GET http://localhost:8080/api/tasks/1
+### 用例18：查询任务详情
+GET http://localhost:8080/api/tasks/3

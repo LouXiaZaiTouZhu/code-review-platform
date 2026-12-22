@@ -21,9 +21,10 @@ public class ScanController {
     public record ScanRequest(String code, String fileName) {}
 
     @PostMapping("/scan")
-    public ScanService.ScanResponse scan(@RequestBody ScanRequest request) {
-        return scanService.scanAndSave(request.fileName(), request.code());
+    public ScanService.SubmitResult scan(@RequestBody ScanRequest request) {
+        return scanService.submit(request.fileName(), request.code());
     }
+
 
     @GetMapping("/tasks")
     public List<ScanTask> listTasks() {

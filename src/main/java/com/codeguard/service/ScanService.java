@@ -5,11 +5,7 @@ import com.codeguard.entity.ScanIssue;
 import com.codeguard.entity.ScanTask;
 import com.codeguard.mapper.ScanIssueMapper;
 import com.codeguard.mapper.ScanTaskMapper;
-import com.codeguard.rule.Issue;
-import com.codeguard.scanner.CodeScanner;
-import com.codeguard.scanner.ScanResult;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -17,57 +13,35 @@ import java.util.List;
 @Service
 public class ScanService {
 
-    private final CodeScanner scanner;
+    private final ScanTaskRunner runner;
     private final ScanTaskMapper taskMapper;
     private final ScanIssueMapper issueMapper;
 
-    public ScanService(CodeScanner scanner, ScanTaskMapper taskMapper, ScanIssueMapper issueMapper) {
-        this.scanner = scanner;
+    public ScanService(ScanTaskRunner runner, ScanTaskMapper taskMapper, ScanIssueMapper issueMapper) {
+        this.runner = runner;
         this.taskMapper = taskMapper;
         this.issueMapper = issueMapper;
     }
 
-    // 给接口返回的外层格式
-    public record ScanResponse(Long taskId, boolean parsed, String error, int total, List<Issue> issues) {}
+    // 提交扫描后的返回值：任务 ID 和初始状态
+    public record SubmitResult(Long taskId, String status) {}
 
     // 任务详情：任务本身 + 它的所有问题
     public record TaskDetail(ScanTask task, List<ScanIssue> issues) {}
 
-    @Transactional
-    public ScanResponse scanAndSave(String fileName, String code) {
-        // 1. 先插入任务记录，状态 RUNNING
+    public SubmitResult submit(String fileName, String code) {
+        // 1. 创建任务，初始状态 PENDING（排队中）
         ScanTask task = new ScanTask();
         task.setFileName(fileName);
-        task.setStatus("RUNNING");
+        task.setStatus("PENDING");
         task.setTotalIssues(0);
         task.setCreatedAt(LocalDateTime.now());
-        taskMapper.insert(task); // 插入后 task.getId() 自动回填自增主键
+        taskMapper.insert(task);
 
-        // 2. 执行规则扫描
-        ScanResult result = scanner.scan(code);
+        // 2. 交给后台线程池异步执行，这一行立刻返回
+        runner.runScan(task.getId(), code);
 
-        // 3. 每个命中的问题存进 scan_issue 表
-        for (Issue issue : result.issues()) {
-            ScanIssue row = new ScanIssue();
-            row.setTaskId(task.getId());
-            row.setRuleId(issue.ruleId());
-            row.setRuleName(issue.ruleName());
-            row.setRiskLevel(issue.riskLevel());
-            row.setLine(issue.line());
-            row.setSnippet(issue.snippet());
-            row.setMessage(issue.message());
-            row.setCreatedAt(LocalDateTime.now());
-            issueMapper.insert(row);
-        }
-
-        // 4. 更新任务状态：解析成功 SUCCESS，失败 FAILED
-        task.setStatus(result.parsed() ? "SUCCESS" : "FAILED");
-        task.setTotalIssues(result.total());
-        task.setErrorMsg(result.error());
-        task.setFinishedAt(LocalDateTime.now());
-        taskMapper.updateById(task);
-
-        return new ScanResponse(task.getId(), result.parsed(), result.error(), result.total(), result.issues());
+        return new SubmitResult(task.getId(), "PENDING");
     }
 
     public TaskDetail getTaskDetail(Long taskId) {
