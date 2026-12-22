@@ -110,3 +110,17 @@ Content-Type: application/json
 {
   "code": "public class Demo {\n    private String url = \"https://api.example.com\";\n}"
 }
+### 用例16：带文件名扫描，应存库并返回 taskId
+POST http://localhost:8080/api/scan
+Content-Type: application/json
+
+{
+  "fileName": "Demo.java",
+  "code": "public class Demo {\n    public void find(String id) {\n        String sql = \"select * from user where id = \" + id;\n    }\n}"
+}
+
+### 用例17：查询任务列表
+GET http://localhost:8080/api/tasks
+
+### 用例18：查询任务详情（把 1 换成上面返回的 taskId）
+GET http://localhost:8080/api/tasks/1
